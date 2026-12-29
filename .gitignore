@@ -1,0 +1,14 @@
+/.venv/
+/.west/
+/bootloader/
+/modules/
+/zephyr/
+/build/
+/bench-runs/
+/ports.local
+/apps/a2dp/src/peers.h
+__pycache__/
+*.log
+*.sbc
+*.bin
+*.m4a

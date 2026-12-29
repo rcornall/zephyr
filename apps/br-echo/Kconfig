@@ -1,0 +1,6 @@
+mainmenu "BR/EDR echo bench"
+
+config ECHO_INITIATOR
+	bool "Initiate the ACL connection and send echo requests"
+
+source "Kconfig.zephyr"

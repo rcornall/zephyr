@@ -1,0 +1,8 @@
+.section .rodata.track,"a"
+.balign 4
+.global track
+track:
+.incbin "@TRACK@"
+.if (. - track) != @TRACK_SIZE@
+.error "Track size changed. Run west build -c."
+.endif
