@@ -138,6 +138,11 @@ the sink followed by the source. Run `./esp-pair echo` to restore the echo
 test. Both commands use the build directories created above. Append
 `--check` to build and check image sizes without flashing.
 
+Add `--trace` for the same images with a firmware trace for bt-analyzer. It uses
+the `btan-trace` snippet of `~/wd/bt-analyzer`, or of `BT_ANALYZER`. The console
+then carries the trace at 3 Mbaud. In the app, open **Firmware** and choose the
+port of each board. `./esp-restart` needs the ports too, so run it before that.
+
 To check three loops locally with the sink's SBC decoder, run
 
 ```sh
