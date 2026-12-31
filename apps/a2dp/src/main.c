@@ -5,15 +5,19 @@
  */
 #include "bench.h"
 #include "peers.h"
+#include "host/keys.h"
+#include <zephyr/drivers/gpio.h>
 
 #ifdef CONFIG_BT_A2DP_SOURCE
 #define SERVICE BT_SDP_AUDIO_SOURCE_SVCLASS
 #define ROLE BT_AVDTP_SOURCE
 #define PEER SINK_ADDR
+#define BLINK K_MSEC(100)
 #else
 #define SERVICE BT_SDP_AUDIO_SINK_SVCLASS
 #define ROLE BT_AVDTP_SINK
 #define PEER SOURCE_ADDR
+#define BLINK K_MSEC(1000)
 #endif
 
 #define A2DP_VERSION 0x0104
@@ -89,9 +93,35 @@ static struct bt_sdp_record record = BT_SDP_RECORD(attrs);
 
 struct bt_a2dp_stream stream;
 
+static const struct gpio_dt_spec led = GPIO_DT_SPEC_GET(DT_ALIAS(led0), gpios);
+
+static void blink(struct k_timer *timer)
+{
+	gpio_pin_toggle_dt(&led);
+}
+
+static K_TIMER_DEFINE(blink_timer, blink, NULL);
+
+/* KEY:ADDR:ADDR as taken by btchan --link-key. The key is in HCI octet order. */
+static void print_link_key(struct bt_conn *conn)
+{
+	const struct bt_keys_link_key *key = bt_keys_find_link_key(bt_conn_get_dst_br(conn));
+	char hex[2 * sizeof(key->val) + 1];
+	struct bt_br_oob local;
+
+	if (!key || bt_br_oob_get_local(&local)) {
+		return;
+	}
+	bin2hex(key->val, sizeof(key->val), hex, sizeof(hex));
+	printk("Link key %s:%s:%s\n", hex, bt_addr_str(&local.addr), PEER);
+}
+
 static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)
 {
 	printk("BR security L%u status=%u\n", level, err);
+	if (!err) {
+		print_link_key(conn);
+	}
 }
 
 BT_CONN_CB_DEFINE(security_callbacks) = {
@@ -102,8 +132,16 @@ int main(void)
 {
 	static bt_addr_t peer;
 	struct bt_br_oob local;
-	int err = bt_enable(NULL);
+	int err;
 
+	if (!gpio_pin_configure_dt(&led, GPIO_OUTPUT_ACTIVE)) {
+		k_timer_start(&blink_timer, BLINK, BLINK);
+	}
+
+	err = bt_enable(NULL);
+	if (!err) {
+		err = configure_tx_power();
+	}
 	if (!err) {
 		err = bt_br_oob_get_local(&local);
 	}

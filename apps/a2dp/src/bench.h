@@ -15,4 +15,6 @@ extern struct bt_a2dp_cb callbacks;
 extern struct bt_a2dp_stream stream;
 extern struct bt_a2dp_stream_ops stream_ops;
 
+int configure_tx_power(void);
+void report_tx_power(struct bt_conn *conn);
 int run(const bt_addr_t *peer);

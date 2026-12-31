@@ -72,6 +72,12 @@ int run(const bt_addr_t *peer)
 	for (;;) {
 		k_msgq_get(&queue, &p, K_FOREVER);
 		if (p.seq == 0 && p.timestamp == 0) {
+			struct bt_conn *conn = bt_conn_lookup_addr_br(peer);
+
+			if (conn) {
+				report_tx_power(conn);
+				bt_conn_unref(conn);
+			}
 			sbc_setup_decoder(&decoder);
 			printk("SBC stream started\n");
 		} else if (p.seq != next_seq || p.timestamp != next_ts) {

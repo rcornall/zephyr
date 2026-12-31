@@ -90,9 +90,31 @@ printf '%s\n' "$RESP" "$PROBE" > ports.local
 cp apps/a2dp/src/peers.h.example apps/a2dp/src/peers.h
 ```
 
+An LED on GPIO2 blinks fast (5 Hz) on the source and slowly (1 s on, 1 s off)
+on the sink. Some boards, such as the Espressif DevKitC, have no LED there.
+
+Both A2DP roles set the ESP32 BR/EDR transmit power limits to +9 dBm in
+`apps/a2dp/src/tx_power.c`. The boot log shows the controller's original
+and configured limits. At stream start, `BR TX link` reports the current
+power level from the controller. Measure received power separately on the
+analyzer. The echo firmware keeps the controller defaults.
+
 Start capture before resetting the source to see connection setup. Zephyr
 requests security level 2 for AVDTP. `BR security L2 status=0` on the
 115200 baud consoles confirms link encryption without MITM protection.
+
+Both consoles then print `Link key KEY:ADDR:ADDR`, the format `btchan` takes
+in `--link-key` and the Keys dialog. The key is kept in RAM, so resetting the
+source makes a new one. Capture from before the reset, since decryption also
+needs the LMP authentication and encryption start.
+
+```sh
+btchan live -w s.btcap --link-key KEY:ADDR:ADDR --pcapng s.pcapng
+```
+
+With `btchan` capturing live, `./esp-restart` resets both boards, loads the new
+key and checks that audio decrypts. Close any serial monitors first. It uses
+the Python client in `~/wd/bt-analyzer/clients/python`, or in `BTCHAN_CLIENT`.
 
 Each RTP packet carries three joint-stereo SBC frames at 32 kHz (90 kb/s).
 Expect a packet every 12 ms and a timestamp step of 384. At the end of the
