@@ -1,4 +1,5 @@
 """Restart the A2DP pair and load its new link key into an open btchan."""
+import argparse
 import os
 import re
 import select
@@ -88,6 +89,9 @@ def load(key):
     print("Key loaded, audio is decrypting")
 
 
+parser = argparse.ArgumentParser(prog="esp-restart", description=__doc__)
+parser.add_argument("--no-load", action="store_true", help="only print the link key")
+args = parser.parse_args()
 try:
     key = restart()
 except serial.SerialException as e:
@@ -95,4 +99,5 @@ except serial.SerialException as e:
         sys.exit("\n".join(["A board's serial port is in use. Close this first, or wait for it to finish:", *users]))
     sys.exit(f"Cannot use a board's serial port: {e}")
 print(f"Link key {key}", flush=True)
-load(key)
+if not args.no_load:
+    load(key)

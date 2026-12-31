@@ -115,6 +115,7 @@ btchan live -w s.btcap --link-key KEY:ADDR:ADDR --pcapng s.pcapng
 With `btchan` capturing live, `./esp-restart` resets both boards, loads the new
 key and checks that audio decrypts. Close any serial monitors first. It uses
 the Python client in `~/wd/bt-analyzer/clients/python`, or in `BTCHAN_CLIENT`.
+`./esp-restart --no-load` only prints the key, to enter it by hand.
 
 Each RTP packet carries three joint-stereo SBC frames at 32 kHz (90 kb/s).
 Expect a packet every 12 ms and a timestamp step of 384. At the end of the
