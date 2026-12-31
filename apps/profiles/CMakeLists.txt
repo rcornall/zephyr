@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.28.0)
+find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
+project(profiles_bench)
+
+zephyr_library_include_directories(${ZEPHYR_BASE}/samples/bluetooth)
+target_sources(app PRIVATE ${ZEPHYR_BASE}/tests/bluetooth/shell/src/main.c src/keys.c)
+target_include_directories(app PRIVATE ${ZEPHYR_BASE}/subsys/bluetooth)
+target_sources_ifdef(CONFIG_BT_CTS app PRIVATE src/time.c)
+target_sources_ifdef(CONFIG_BT_CLASSIC app PRIVATE src/bnep.c)
+target_sources_ifdef(CONFIG_BT_HFP_AG app PRIVATE src/voice.c)
+if(CONFIG_BT_HFP_AG)
+  zephyr_ld_options(-Wl,--wrap=bt_hci_cmd_send_sync,--wrap=esp_vhci_host_register_callback)
+endif()
